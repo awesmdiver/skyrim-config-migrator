@@ -1,0 +1,23 @@
+# Build outputs
+bin/
+obj/
+
+# Published app binaries (distributed via GitHub Releases instead of committed to source)
+SkyrimConfigMigrator.exe
+SkyrimConfigMigrator.dll
+SkyrimConfigMigrator.pdb
+SkyrimConfigMigrator.deps.json
+SkyrimConfigMigrator.runtimeconfig.json
+
+# Runtime data created when the app actually runs -- user-specific paths and copied file contents
+config.json
+Backups/
+Logs/
+
+# Release packaging (built and uploaded to GitHub Releases, not committed)
+release-staging/
+*.zip
+
+# IDE
+.vs/
+*.user

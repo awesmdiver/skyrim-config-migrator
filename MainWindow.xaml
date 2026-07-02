@@ -1,0 +1,189 @@
+<Window x:Class="SkyrimConfigMigrator.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:SkyrimConfigMigrator"
+        mc:Ignorable="d"
+        Title="Skyrim Config Migrator" Height="820" Width="1200" MinHeight="600" MinWidth="900">
+    <Window.Resources>
+        <!-- WPF's default selection highlight goes pale gray once the grid loses keyboard focus
+             (e.g. right after clicking a button below it), which is hard to read. Force a strong,
+             consistent selection color in both the focused and unfocused states. -->
+        <SolidColorBrush x:Key="{x:Static SystemColors.HighlightBrushKey}" Color="#2F6FDB"/>
+        <SolidColorBrush x:Key="{x:Static SystemColors.HighlightTextBrushKey}" Color="White"/>
+        <SolidColorBrush x:Key="{x:Static SystemColors.InactiveSelectionHighlightBrushKey}" Color="#2F6FDB"/>
+        <SolidColorBrush x:Key="{x:Static SystemColors.InactiveSelectionHighlightTextBrushKey}" Color="White"/>
+
+        <!-- Applies to every DataGrid's column headers (Conflicts/Copied/Skipped) for a consistent look. -->
+        <Style TargetType="DataGridColumnHeader">
+            <Setter Property="Background" Value="#1F4E79"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Padding" Value="8,7"/>
+            <Setter Property="BorderBrush" Value="#15385A"/>
+            <Setter Property="BorderThickness" Value="0,0,1,0"/>
+            <Setter Property="HorizontalContentAlignment" Value="Left"/>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#2A6099"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+    </Window.Resources>
+    <Grid Margin="10">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Directories -->
+        <Grid Grid.Row="0" Margin="0,0,0,8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="160"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition/>
+                <RowDefinition/>
+            </Grid.RowDefinitions>
+            <Label Grid.Row="0" Grid.Column="0" Content="Old Skyrim Directory:" VerticalAlignment="Center"/>
+            <TextBox Grid.Row="0" Grid.Column="1" x:Name="OldDirTextBox" Margin="5,3" VerticalContentAlignment="Center"/>
+            <Button Grid.Row="0" Grid.Column="2" Content="Browse..." Width="90" Margin="0,3" Click="BrowseOldDir_Click"/>
+
+            <Label Grid.Row="1" Grid.Column="0" Content="New Skyrim Directory:" VerticalAlignment="Center"/>
+            <TextBox Grid.Row="1" Grid.Column="1" x:Name="NewDirTextBox" Margin="5,3" VerticalContentAlignment="Center"/>
+            <Button Grid.Row="1" Grid.Column="2" Content="Browse..." Width="90" Margin="0,3" Click="BrowseNewDir_Click"/>
+        </Grid>
+
+        <!-- Extensions & exclusions -->
+        <Grid Grid.Row="1" Margin="0,0,0,8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <GroupBox Grid.Column="0" Margin="0,0,5,0">
+                <GroupBox.Header>
+                    <TextBlock x:Name="ExtensionsHeaderText" Text="File extensions to search for (0)"/>
+                </GroupBox.Header>
+                <StackPanel Orientation="Vertical" Margin="5">
+                    <ListBox x:Name="ExtensionsListBox" Height="80"/>
+                    <StackPanel Orientation="Horizontal" Margin="0,5,0,0">
+                        <TextBox x:Name="NewExtensionTextBox" Width="100" Margin="0,0,5,0"/>
+                        <Button Content="Add" Width="60" Click="AddExtension_Click" Margin="0,0,5,0"/>
+                        <Button Content="Remove Selected" Width="120" Click="RemoveExtension_Click"/>
+                    </StackPanel>
+                </StackPanel>
+            </GroupBox>
+
+            <GroupBox Grid.Column="1" Margin="5,0,0,0">
+                <GroupBox.Header>
+                    <TextBlock x:Name="ExclusionsHeaderText" Text="Top-level folders to skip (directly under Old dir) (0)"/>
+                </GroupBox.Header>
+                <StackPanel Orientation="Vertical" Margin="5">
+                    <ListBox x:Name="ExclusionsListBox" Height="80"/>
+                    <StackPanel Orientation="Horizontal" Margin="0,5,0,0">
+                        <TextBox x:Name="NewExclusionTextBox" Width="100" Margin="0,0,5,0"/>
+                        <Button Content="Add" Width="60" Click="AddExclusion_Click" Margin="0,0,5,0"/>
+                        <Button Content="Remove Selected" Width="120" Click="RemoveExclusion_Click"/>
+                    </StackPanel>
+                </StackPanel>
+            </GroupBox>
+        </Grid>
+
+        <!-- Scan controls -->
+        <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,0,0,8">
+            <Button x:Name="ScanButton" Content="Scan &amp; Copy Missing Files" Width="200" Height="32" Click="Scan_Click"/>
+            <ProgressBar x:Name="ScanProgressBar" Width="200" Height="20" Margin="15,0,0,0" Minimum="0" Maximum="100" VerticalAlignment="Center"/>
+            <TextBlock x:Name="StatusTextBlock" Margin="15,0,0,0" VerticalAlignment="Center" Text="Ready."/>
+        </StackPanel>
+
+        <!-- Results -->
+        <TabControl Grid.Row="3" x:Name="MainTabControl">
+            <TabItem x:Name="ConflictsTab" Header="Conflicts (0)">
+                <Grid Margin="5">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="180"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <DataGrid x:Name="ConflictsDataGrid" Grid.Row="0" AutoGenerateColumns="False" IsReadOnly="True"
+                              SelectionMode="Extended" SelectionChanged="ConflictsDataGrid_SelectionChanged">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Relative Path" Binding="{Binding RelativePath}" Width="*"/>
+                            <DataGridTextColumn Header="Status" Binding="{Binding StatusDisplay}" Width="140"/>
+                            <DataGridTextColumn Header="Old Modified" Binding="{Binding OldModified}" Width="140"/>
+                            <DataGridTextColumn Header="New Modified" Binding="{Binding NewModified}" Width="140"/>
+                            <DataGridTextColumn Header="Old Size" Binding="{Binding OldSize}" Width="80"/>
+                            <DataGridTextColumn Header="New Size" Binding="{Binding NewSize}" Width="80"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+
+                    <StackPanel Grid.Row="1" Orientation="Vertical" Margin="0,8,0,8">
+                        <TextBlock Text="Tip: Ctrl+click or Shift+click to select multiple rows, then use a bulk action below." FontStyle="Italic" Foreground="Gray" Margin="0,0,0,6"/>
+                        <StackPanel Orientation="Horizontal">
+                            <Button Content="Copy Old -&gt; New for Selected (Backup &amp; Overwrite)" Width="280" Click="BulkCopyOldToNewSelected_Click"/>
+                            <Button Content="Leave Selected As-Is / Skip" Width="180" Margin="10,0,0,0" Click="SkipConflict_Click"/>
+                            <Separator Width="20" Background="Transparent"/>
+                            <Button Content="Copy Old Content -> New Editor" Width="200" Margin="10,0,0,0" Click="CopyOldToNewEditor_Click"/>
+                            <Button Content="Save Editor (Backup &amp; Overwrite New)" Width="220" Margin="10,0,0,0" Click="SaveConflict_Click"/>
+                            <Button Content="Refresh Highlighting" Width="140" Margin="10,0,0,0" Click="RefreshHighlighting_Click"/>
+                        </StackPanel>
+                    </StackPanel>
+
+                    <Grid Grid.Row="2">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <GroupBox Header="Old (read-only)" Grid.Column="0" Margin="0,0,5,0">
+                            <RichTextBox x:Name="OldContentBox" IsReadOnly="True" FontFamily="Consolas" FontSize="12"
+                                         VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"/>
+                        </GroupBox>
+                        <GroupBox Header="New (editable)" Grid.Column="1" Margin="5,0,0,0">
+                            <RichTextBox x:Name="NewContentBox" FontFamily="Consolas" FontSize="12"
+                                         VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"/>
+                        </GroupBox>
+                    </Grid>
+                </Grid>
+            </TabItem>
+
+            <TabItem x:Name="CopiedTab" Header="Copied (0)">
+                <DataGrid x:Name="CopiedDataGrid" AutoGenerateColumns="False" IsReadOnly="True" Margin="5">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Relative Path" Binding="{Binding RelativePath}" Width="*"/>
+                        <DataGridTextColumn Header="Old Modified" Binding="{Binding OldModified}" Width="160"/>
+                        <DataGridTextColumn Header="Size" Binding="{Binding OldSize}" Width="100"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </TabItem>
+
+            <TabItem x:Name="SkippedTab" Header="Skipped - Identical (0)">
+                <DataGrid x:Name="SkippedDataGrid" AutoGenerateColumns="False" IsReadOnly="True" Margin="5">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Relative Path" Binding="{Binding RelativePath}" Width="*"/>
+                        <DataGridTextColumn Header="Size" Binding="{Binding OldSize}" Width="100"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </TabItem>
+
+            <TabItem x:Name="SummaryTab" Header="Summary / Changelog">
+                <DockPanel Margin="5">
+                    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,8">
+                        <Button Content="Save Changelog to Disk" Width="160" Click="SaveChangelog_Click"/>
+                        <Button Content="Open Backups Folder" Width="150" Margin="10,0,0,0" Click="OpenBackupsFolder_Click"/>
+                        <Button Content="Open Logs Folder" Width="150" Margin="10,0,0,0" Click="OpenLogsFolder_Click"/>
+                        <TextBlock x:Name="ChangelogSavedTextBlock" VerticalAlignment="Center" Margin="15,0,0,0"/>
+                    </StackPanel>
+                    <TextBox x:Name="SummaryTextBox" IsReadOnly="True" FontFamily="Consolas" FontSize="12"
+                             TextWrapping="NoWrap" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"/>
+                </DockPanel>
+            </TabItem>
+        </TabControl>
+    </Grid>
+</Window>
