@@ -86,10 +86,10 @@ public static class ScanService
         return ba.AsSpan().SequenceEqual(bb);
     }
 
-    // Iterative traversal (no recursion depth limit). Exclusions only apply to folders
-    // immediately under the root -- e.g. "tools" skips old-root\tools\**, not a folder
-    // named "tools" nested somewhere inside Data\.
-    private static IEnumerable<string> EnumerateFiles(string root, HashSet<string> topLevelExclusions)
+    // Iterative traversal (no recursion depth limit). Exclusions are matched against each
+    // subfolder's full path relative to root, so both a top-level name ("tools") and a nested
+    // path ("Data\Textures") work the same way.
+    private static IEnumerable<string> EnumerateFiles(string root, HashSet<string> exclusions)
     {
         var dirs = new Stack<string>();
         dirs.Push(root);
@@ -113,8 +113,8 @@ public static class ScanService
 
             foreach (var sd in subDirs)
             {
-                if (dir == root && topLevelExclusions.Contains(Path.GetFileName(sd)))
-                    continue;
+                var rel = Path.GetRelativePath(root, sd);
+                if (exclusions.Contains(rel)) continue;
                 dirs.Push(sd);
             }
         }

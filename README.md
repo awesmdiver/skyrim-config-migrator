@@ -23,8 +23,8 @@ Any time a file in the new install gets overwritten, the original is backed up f
 
 ## Features
 
-- Configurable file-extension list (defaults to `.json`, `.xml`, `.ini`, `.nlset`)
-- Configurable list of top-level folders to skip under the old directory
+- Configurable file-extension list (defaults to `.json`, `.xml`, `.ini`, `.nlset`, with a hint icon suggesting others to try)
+- Configurable folder-exclusion list, matched at any depth (not just top-level) — browse to pick a specific nested folder to skip, e.g. `Data\Textures`, with a hint icon suggesting common non-config folders to exclude
 - Side-by-side diff viewer with color-coded highlighting that stays readable for color-blind users (blue/orange, not red/green) and text `-`/`+` markers as a color-independent backup signal
 - Multi-select bulk actions: copy the old version over for many files at once, or bulk-skip
 - Automatic backup of any file before it's overwritten

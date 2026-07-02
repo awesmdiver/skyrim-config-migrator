@@ -68,7 +68,17 @@
 
             <GroupBox Grid.Column="0" Margin="0,0,5,0">
                 <GroupBox.Header>
-                    <TextBlock x:Name="ExtensionsHeaderText" Text="File extensions to search for (0)"/>
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock x:Name="ExtensionsHeaderText" Text="File extensions to search for (0)" VerticalAlignment="Center"/>
+                        <Border Width="16" Height="16" CornerRadius="8" Background="#1F4E79" Margin="6,0,0,0" VerticalAlignment="Center" Cursor="Help">
+                            <Border.ToolTip>
+                                <ToolTip MaxWidth="380">
+                                    <TextBlock TextWrapping="Wrap" Text="Other extensions some mods use, if you run into them: .cfg, .yaml/.yml, .toml. .txt is intentionally not a default -- it also matches readmes, logs, and other non-config text files."/>
+                                </ToolTip>
+                            </Border.ToolTip>
+                            <TextBlock Text="?" FontSize="11" FontWeight="Bold" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                    </StackPanel>
                 </GroupBox.Header>
                 <StackPanel Orientation="Vertical" Margin="5">
                     <ListBox x:Name="ExtensionsListBox" Height="80"/>
@@ -82,13 +92,24 @@
 
             <GroupBox Grid.Column="1" Margin="5,0,0,0">
                 <GroupBox.Header>
-                    <TextBlock x:Name="ExclusionsHeaderText" Text="Top-level folders to skip (directly under Old dir) (0)"/>
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock x:Name="ExclusionsHeaderText" Text="Folders to skip (relative to Old dir) (0)" VerticalAlignment="Center"/>
+                        <Border Width="16" Height="16" CornerRadius="8" Background="#1F4E79" Margin="6,0,0,0" VerticalAlignment="Center" Cursor="Help">
+                            <Border.ToolTip>
+                                <ToolTip MaxWidth="380">
+                                    <TextBlock TextWrapping="Wrap" Text="Suggestions for folders worth excluding so scans stay focused on real mod/game config files:&#10;&#8226; Dev/toolkit folders -- tools, docs, examples, scripts, .claude, .git&#10;&#8226; Editors/utilities -- Creation Kit, xEdit/xEditLib output, NifSkope, Blender project folders&#10;&#8226; Mod manager staging areas not part of the live install&#10;&#10;Use Browse to exclude a specific nested folder too, e.g. Data\Textures."/>
+                                </ToolTip>
+                            </Border.ToolTip>
+                            <TextBlock Text="?" FontSize="11" FontWeight="Bold" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                    </StackPanel>
                 </GroupBox.Header>
                 <StackPanel Orientation="Vertical" Margin="5">
                     <ListBox x:Name="ExclusionsListBox" Height="80"/>
                     <StackPanel Orientation="Horizontal" Margin="0,5,0,0">
                         <TextBox x:Name="NewExclusionTextBox" Width="100" Margin="0,0,5,0"/>
                         <Button Content="Add" Width="60" Click="AddExclusion_Click" Margin="0,0,5,0"/>
+                        <Button Content="Browse..." Width="70" Click="BrowseExclusion_Click" Margin="0,0,5,0"/>
                         <Button Content="Remove Selected" Width="120" Click="RemoveExclusion_Click"/>
                     </StackPanel>
                 </StackPanel>

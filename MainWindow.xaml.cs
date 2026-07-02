@@ -102,10 +102,40 @@ public partial class MainWindow : Window
         UpdateListHeaders();
     }
 
+    // Lets the user pick any folder under Old (not just a top-level name) -- e.g. Data\Textures --
+    // and adds it as a path relative to Old, which ScanService matches at whatever depth it occurs.
+    private void BrowseExclusion_Click(object sender, RoutedEventArgs e)
+    {
+        var oldDir = OldDirTextBox.Text.Trim();
+        if (!Directory.Exists(oldDir))
+        {
+            MessageBox.Show(this, "Set the Old Skyrim Directory first, then browse to pick a folder under it to exclude.", "Skyrim Config Migrator");
+            return;
+        }
+
+        var dlg = new Microsoft.Win32.OpenFolderDialog
+        {
+            Title = "Select a folder under the Old directory to exclude",
+            InitialDirectory = oldDir
+        };
+        if (dlg.ShowDialog() != true) return;
+
+        var relPath = Path.GetRelativePath(oldDir, dlg.FolderName);
+        if (relPath.StartsWith("..") || relPath == ".")
+        {
+            MessageBox.Show(this, "Please select a folder that's inside the Old Skyrim Directory.", "Skyrim Config Migrator");
+            return;
+        }
+
+        if (!ExclusionsListBox.Items.Cast<string>().Any(x => x.Equals(relPath, StringComparison.OrdinalIgnoreCase)))
+            ExclusionsListBox.Items.Add(relPath);
+        UpdateListHeaders();
+    }
+
     private void UpdateListHeaders()
     {
         ExtensionsHeaderText.Text = $"File extensions to search for ({ExtensionsListBox.Items.Count})";
-        ExclusionsHeaderText.Text = $"Top-level folders to skip (directly under Old dir) ({ExclusionsListBox.Items.Count})";
+        ExclusionsHeaderText.Text = $"Folders to skip (relative to Old dir) ({ExclusionsListBox.Items.Count})";
     }
 
     // ----- Scan -----
